@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Dinheiro — Controle Financeiro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Meu Dinheiro</h1>
+    <p>Organizador financeiro pessoal para controle de gastos, economias e metas</p>
+  </header>
+
+  <main>
+    <!-- Card de saldo atual -->
+    <section class="saldo" aria-label="Saldo atual">
+      <span>Saldo disponível</span>
+      <strong id="saldo-valor">R$ 0,00</strong>
+    </section>
+
+    <!-- Resumo rápido de entradas, gastos e metas -->
+    <section class="resumo" aria-label="Resumo financeiro">
+      <div class="card-resumo">
+        <span>Entradas</span>
+        <strong id="total-entradas">R$ 0,00</strong>
+      </div>
+      <div class="card-resumo">
+        <span>Gastos</span>
+        <strong id="total-gastos">R$ 0,00</strong>
+      </div>
+      <div class="card-resumo">
+        <span>Meta mensal</span>
+        <strong id="meta-valor">R$ 1.500,00</strong>
+      </div>
+    </section>
+
+    <!-- Formulário de lançamento -->
+    <section class="formulário" aria-label="Novo lançamento">
+      <h2>Novo lançamento</h2>
+      <form id="form-lancamento">
+        <label for="descricao">Descrição</label>
+        <input
+          type="text"
+          id="descricao"
+          class="entrada"
+          placeholder="Ex.: Salário, Mercado, Energia..."
+          required
+        />
+
+        <label for="valor">Valor (R$)</label>
+        <input
+          type="number"
+          id="valor"
+          class="entrada"
+          step="0.01"
+          min="0.01"
+          placeholder="0,00"
+          required
+        />
+
+        <label for="tipo">Tipo</label>
+        <select id="tipo" class="selecionar">
+          <option value="entrada">Entrada (Receita)</option>
+          <option value="saida">Saída (Gasto)</option>
+        </select>
+
+        <label for="categoria">Categoria</label>
+        <select id="categoria" class="selecionar">
+          <option value="Salário">Salário</option>
+          <option value="Moradia">Moradia</option>
+          <option value="Alimentação">Alimentação</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Lazer">Lazer</option>
+          <option value="Meta / Reserva">Meta / Reserva</option>
+        </select>
+
+        <button type="submit" class="botão">Adicionar lançamento</button>
+      </form>
+    </section>
+
+    <!-- Histórico de lançamentos -->
+    <section aria-label="Histórico de lançamentos">
+      <h2>Histórico de lançamentos</h2>
+      <ul id="histórico">
+        <li class="vazio">Nenhum lançamento registrado ainda.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("form-lancamento");
+    const descricaoInput = document.getElementById("descricao");
+    const valorInput = document.getElementById("valor");
+    const tipoSelect = document.getElementById("tipo");
+    const categoriaSelect = document.getElementById("categoria");
+    const saldoEl = document.getElementById("saldo-valor");
+    const entradasEl = document.getElementById("total-entradas");
+    const gastosEl = document.getElementById("total-gastos");
+    const historicoEl = document.getElementById("histórico");
+
+    let lancamentos = [];
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
+    }
+
+    function atualizarTela() {
+      let entradas = 0;
+      let gastos = 0;
+
+      historicoEl.innerHTML = "";
+
+      if (lancamentos.length === 0) {
+        historicoEl.innerHTML =
+          '<li class="vazio">Nenhum lançamento registrado ainda.</li>';
+      } else {
+        lancamentos.forEach((item) => {
+          if (item.tipo === "entrada") {
+            entradas += item.valor;
+          } else {
+            gastos += item.valor;
+          }
+
+          const li = document.createElement("li");
+          const sinal = item.tipo === "entrada" ? "+" : "-";
+          li.innerHTML = `
+            <div>
+              <strong>${item.descricao}</strong>
+              <small> — ${item.categoria}</small>
+            </div>
+            <span>${sinal} ${formatarMoeda(item.valor)}</span>
+          `;
+          historicoEl.appendChild(li);
+        });
+      }
+
+      const saldo = entradas - gastos;
+      saldoEl.textContent = formatarMoeda(saldo);
+      entradasEl.textContent = formatarMoeda(entradas);
+      gastosEl.textContent = formatarMoeda(gastos);
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const descricao = descricaoInput.value.trim();
+      const valor = parseFloat(valorInput.value);
+      const tipo = tipoSelect.value;
+      const categoria = categoriaSelect.value;
+
+      if (!descricao || isNaN(valor) || valor <= 0) return;
+
+      lancamentos.unshift({ descricao, valor, tipo, categoria });
+      atualizarTela();
+      form.reset();
+      descricaoInput.focus();
+    });
+
+    atualizarTela();
+  </script>
+</body>
+</html>
